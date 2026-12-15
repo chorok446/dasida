@@ -5,6 +5,7 @@ import com.dasida.api.auth.User
 import com.dasida.api.campaign.Campaign
 import com.dasida.api.campaign.CampaignBody
 import com.dasida.api.campaign.CampaignRepository
+import com.dasida.api.campaign.FixedClockTestConfiguration
 import com.dasida.api.post.Author
 import com.dasida.api.post.Post
 import com.dasida.api.post.PostRepository
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
@@ -34,6 +36,8 @@ import java.util.UUID
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
+// 캠페인 fixture 의 모집 기간 안으로 도메인 시계를 고정한다. 운영 시계/모집 정책은 바꾸지 않는다.
+@Import(FixedClockTestConfiguration::class)
 class AggregateCountConsistencyTest(
     @param:Autowired private val mvc: MockMvc,
     @param:Autowired private val mapper: JsonMapper,
