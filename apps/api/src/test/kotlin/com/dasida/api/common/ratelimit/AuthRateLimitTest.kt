@@ -8,6 +8,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.context.TestPropertySource
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.post
+import java.net.URI
 import java.util.UUID
 
 @SpringBootTest
@@ -60,6 +61,30 @@ class AuthRateLimitTest(
             status { isTooManyRequests() }
             header { exists("Retry-After") }
         }
+    }
+
+    @Test
+    fun `로그인 경로를 퍼센트 인코딩해도 IP당 limit 이 적용된다`() {
+        // 회귀 가드: 규칙을 requestURI 원문으로 비교하면 %6Cogin 이 로그인으로 라우팅되면서 한도만 피해 간다.
+        fun login(i: Int) = mvc.post(URI.create("/api/auth/%6Cogin")) {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email":"encoded-$i@dasida.com","password":"wrong-password"}"""
+            header("X-Forwarded-For", "198.51.100.21")
+        }
+        repeat(2) { login(it).andExpect { status { isUnauthorized() } } }
+        login(2).andExpect { status { isTooManyRequests() } }
+    }
+
+    @Test
+    fun `X-Forwarded-For 앞쪽 값을 바꿔도 로그인 limit 을 피할 수 없다`() {
+        // 회귀 가드: Nginx 의 $proxy_add_x_forwarded_for 는 실제 IP 를 뒤에 붙인다. 첫 값을 믿으면 매번 새 IP 로 보인다.
+        fun login(i: Int) = mvc.post("/api/auth/login") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email":"spoof-$i@dasida.com","password":"wrong-password"}"""
+            header("X-Forwarded-For", "192.0.2.$i, 198.51.100.22")
+        }
+        repeat(2) { login(it).andExpect { status { isUnauthorized() } } }
+        login(2).andExpect { status { isTooManyRequests() } }
     }
 }
 

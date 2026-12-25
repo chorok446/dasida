@@ -210,6 +210,16 @@ class ContentWriteRateLimitTest(
     }
 
     @Test
+    fun `팔로우와 차단은 IP당 limit 초과 시 429를 반환한다`() {
+        // 회귀 가드: ruleFor 에는 있었지만 필터 등록 패턴에 /api/users 가 빠져 한도가 적용되지 않았다.
+        listOf("/api/users/999999/follow" to "203.0.113.24", "/api/users/999999/block" to "203.0.113.25")
+            .forEach { (path, ip) ->
+                repeat(2) { postJson(path, "{}", ip).andExpect { status { isNotFound() } } }
+                postJson(path, "{}", ip).andExpect { status { isTooManyRequests() } }
+            }
+    }
+
+    @Test
     fun `조회수 기록은 비로그인 포함 IP당 limit 초과 시 429를 반환한다`() {
         val postId = savePost()
         repeat(2) {
