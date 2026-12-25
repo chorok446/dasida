@@ -10,7 +10,7 @@ class ContentWriteRateLimitFilter(
 ) : RateLimitFilterBase(rateLimitService) {
     override fun ruleFor(request: HttpServletRequest): RateLimitRule? {
         if (request.method != HttpMethod.POST.name()) return null
-        val path = request.requestURI.removeSuffix("/")
+        val path = matchablePath(request)
         if (path == "/api/reports") return RateLimitRule.REPORT_CREATE
         if (path == "/api/media") return RateLimitRule.MEDIA_UPLOAD
         if (path == "/api/posts") return RateLimitRule.POST_CREATE

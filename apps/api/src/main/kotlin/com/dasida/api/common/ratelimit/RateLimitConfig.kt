@@ -28,7 +28,8 @@ class RateLimitConfig {
     ): FilterRegistrationBean<ContentWriteRateLimitFilter> =
         FilterRegistrationBean(filter).apply {
             order = Ordered.HIGHEST_PRECEDENCE + 51
-            addUrlPatterns("/api/reports", "/api/posts/*", "/api/campaigns/*", "/api/media")
+            // ruleFor 에 규칙이 있어도 여기 패턴에 없으면 필터가 실행되지 않는다. 둘을 항상 짝으로 맞춘다.
+            addUrlPatterns("/api/reports", "/api/posts/*", "/api/campaigns/*", "/api/users/*", "/api/media")
         }
 }
 

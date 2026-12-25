@@ -114,7 +114,7 @@ APP_CORS_ALLOWED_ORIGINS=https://app.example.com,https://www.example.com
 | `POST /api/campaigns/{id}/comments` | 20 / 60초 (게시글·캠페인 댓글 작성 공유 버킷) | `rate-limit:comment:create:ip:{clientIp}` |
 | `POST /api/reports` | 10 / 60초 | `rate-limit:report:create:ip:{clientIp}` |
 
-- **기준**: 클라이언트 IP. `X-Forwarded-For` 가 있으면 첫 hop 을 사용하고, 없으면 `remoteAddr` 를 사용한다.
+- **기준**: 클라이언트 IP. 직접 연결한 상대(`remoteAddr`)가 사설·루프백 대역의 프록시일 때만 `X-Forwarded-For` 를 믿고, 오른쪽부터 신뢰 프록시를 건너뛴 첫 IP 를 쓴다. 그 외에는 `remoteAddr` 를 사용한다. 외부 CDN·LB 처럼 공인 IP 프록시를 두면 신뢰 대역을 넓혀야 한다.
 - **알고리즘**: fixed-window. window 는 `app.rate-limit.*.window-seconds`(기본 60초)로 설정한다.
 - **미적용**: 위 목록 외 endpoint(조회·수정·삭제·기타 mutation)에는 rate limit 이 없다.
 

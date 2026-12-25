@@ -10,7 +10,7 @@ class AuthRateLimitFilter(
 ) : RateLimitFilterBase(rateLimitService) {
     override fun ruleFor(request: HttpServletRequest): RateLimitRule? {
         if (request.method != HttpMethod.POST.name()) return null
-        val path = request.requestURI.removeSuffix("/")
+        val path = matchablePath(request)
         return when (path) {
             "/api/auth/login" -> RateLimitRule.AUTH_LOGIN
             "/api/auth/signup" -> RateLimitRule.AUTH_SIGNUP
